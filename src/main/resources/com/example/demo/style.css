@@ -1,0 +1,179 @@
+.root {
+    -fx-font-family: "Segoe UI";
+    -fx-font-size: 13px;
+    -fx-background-color: #f4f4f4;
+    -fx-accent: #2196f3;
+    -fx-focus-color: #2196f3;
+}
+
+.header {
+    -fx-padding: 10;
+    -fx-background-color: #2b2b2b;
+}
+
+.sidebar {
+    -fx-padding: 5;
+    -fx-background-color: #f4f4f4;
+}
+
+.editor-pane {
+    -fx-padding: 5;
+}
+
+.button {
+    -fx-padding: 7 11;
+    -fx-background-radius: 2;
+    -fx-cursor: hand;
+}
+
+.button.primary {
+    -fx-background-color: #4caf50;
+    -fx-text-fill: white;
+}
+
+.button.primary:hover {
+    -fx-background-color: #43a047;
+}
+
+.button.danger {
+    -fx-background-color: #f44336;
+    -fx-text-fill: white;
+}
+
+.button.danger:hover {
+    -fx-background-color: #e53935;
+}
+
+.button.map-button {
+    -fx-background-color: #2196f3;
+    -fx-text-fill: white;
+}
+
+.button.map-button:hover {
+    -fx-background-color: #1976d2;
+}
+
+.subtle {
+    -fx-text-fill: #666666;
+    -fx-font-size: 12px;
+}
+
+.field-label, .note-title {
+    -fx-font-weight: bold;
+    -fx-text-fill: #222222;
+}
+
+.section-title {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+}
+
+.page-title {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+}
+
+.eyebrow {
+    -fx-text-fill: #666666;
+    -fx-font-size: 11px;
+    -fx-padding: 6 0 0 0;
+}
+
+.text-field {
+    -fx-background-radius: 2;
+    -fx-padding: 7;
+}
+
+.editor-title {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+}
+
+.editor-content {
+    -fx-font-size: 14px;
+}
+
+.text-area {
+    -fx-control-inner-background: #1e1e1e;
+    -fx-text-fill: #ffffff;
+    -fx-background-color: #1e1e1e;
+    -fx-background-radius: 0;
+    -fx-highlight-fill: #264f78;
+    -fx-highlight-text-fill: white;
+    -fx-prompt-text-fill: #a7adb4;
+}
+
+.text-area .content {
+    -fx-background-color: #1e1e1e;
+    -fx-padding: 12;
+    -fx-background-radius: 0;
+}
+
+.text-area .text {
+    -fx-fill: white;
+}
+
+.list-view {
+    -fx-background-color: white;
+    -fx-border-color: #c8c8c8;
+    -fx-background-insets: 0;
+}
+
+.list-cell {
+    -fx-background-color: white;
+    -fx-padding: 3;
+}
+
+.list-cell:filled:selected {
+    -fx-background-color: #d7ebfc;
+}
+
+.list-cell:filled:hover {
+    -fx-background-color: #edf5fc;
+}
+
+.score {
+    -fx-text-fill: #1976d2;
+    -fx-font-size: 11px;
+}
+
+.tab-pane .tab-header-area .tab-header-background {
+    -fx-background-color: #eeeeee;
+}
+
+.tab {
+    -fx-background-radius: 2 2 0 0;
+    -fx-padding: 5 12;
+}
+
+.tab:selected {
+    -fx-background-color: #f4f4f4;
+}
+
+.tab-label {
+    -fx-text-fill: #222222;
+}
+
+.scroll-pane, .scroll-pane > .viewport {
+    -fx-background-color: #f4f4f4;
+}
+
+.statusbar {
+    -fx-background-color: #dddddd;
+    -fx-padding: 5;
+}
+
+.statusbar .label {
+    -fx-text-fill: #333333;
+    -fx-font-size: 11px;
+}
+
+#linkMode {
+    -fx-padding: 7 11;
+    -fx-cursor: hand;
+}
+
+#linkMode:selected {
+    -fx-background-color: #1976d2;
+    -fx-text-fill: white;
+}

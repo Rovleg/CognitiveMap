@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.SplitPane?>
+<?import javafx.scene.control.Tab?>
+<?import javafx.scene.control.TabPane?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.TitledPane?>
+<?import javafx.scene.control.Tooltip?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.FlowPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.example.demo.controller.MainController"
+            stylesheets="@style.css">
+    <top>
+        <HBox spacing="10" alignment="CENTER_LEFT" styleClass="header">
+            <Button text="+ Новая заметка" styleClass="primary" onAction="#onNewNote"/>
+            <Button text="Удалить" styleClass="danger" onAction="#onDeleteNote"/>
+            <Button text="Связь заметок" styleClass="map-button" onAction="#onOpenMapTab"/>
+            <TextField fx:id="searchField" promptText="Поиск по смыслу в заметках и тегах…" HBox.hgrow="ALWAYS"/>
+        </HBox>
+    </top>
+
+    <center>
+        <SplitPane dividerPositions="0.28">
+            <VBox fx:id="sidebarPane" spacing="5" minWidth="230" prefWidth="280" styleClass="sidebar">
+                <padding>
+                    <Insets top="5" right="5" bottom="5" left="5"/>
+                </padding>
+                <Label text="Список заметок:" styleClass="field-label"/>
+                <Label fx:id="counterLabel"/>
+                <ListView fx:id="notesListView" VBox.vgrow="ALWAYS"/>
+            </VBox>
+
+            <TabPane fx:id="mainTabPane" tabClosingPolicy="UNAVAILABLE">
+                <Tab text="Заметки">
+                    <HBox>
+                        <VBox fx:id="editorPane" spacing="7" HBox.hgrow="ALWAYS" styleClass="editor-pane">
+                            <padding>
+                                <Insets top="5" right="5" bottom="5" left="5"/>
+                            </padding>
+                            <TextField fx:id="titleField" promptText="Название заметки" styleClass="editor-title"/>
+                            <Label fx:id="metaLabel"/>
+                            <TextField fx:id="tagsField" promptText="Теги через запятую"/>
+                            <TextArea fx:id="contentArea" promptText="Запишите мысль, идею или материал для проекта…"
+                                      wrapText="true" minHeight="65" styleClass="editor-content" VBox.vgrow="ALWAYS"/>
+
+                            <FlowPane fx:id="editorActionsPane" hgap="8" vgap="4">
+                                <Button text="Подобрать теги" onAction="#onSuggestTags"/>
+                                <Button fx:id="attachFileButton" text="Прикрепить файл" onAction="#onAttachFile">
+                                    <tooltip>
+                                        <Tooltip text="Можно выбрать несколько файлов или перетащить их в заметку"/>
+                                    </tooltip>
+                                </Button>
+                                <Button fx:id="attachLinkButton" text="Добавить ссылку" onAction="#onAttachLink"/>
+                            </FlowPane>
+
+                            <VBox fx:id="attachmentsHost"/>
+
+                            <TitledPane fx:id="relationsPane" text="Связи выбранной заметки" expanded="false">
+                                <ScrollPane fitToWidth="true" hbarPolicy="NEVER" minHeight="55" prefHeight="175">
+                                    <VBox fx:id="relationsBox" spacing="12">
+                                        <padding>
+                                            <Insets top="8" right="8" bottom="8" left="8"/>
+                                        </padding>
+                                        <Label text="Связи заметки" styleClass="section-title"/>
+                                        <Label text="Ваши связи и рекомендации по смыслу" styleClass="subtle"/>
+                                        <VBox fx:id="relationsListBox" spacing="8"/>
+                                    </VBox>
+                                </ScrollPane>
+                            </TitledPane>
+                        </VBox>
+                    </HBox>
+                </Tab>
+
+                <Tab fx:id="mapTab" text="Карта связей">
+                    <fx:include fx:id="mapTabContent" source="map-tab-view.fxml"/>
+                </Tab>
+            </TabPane>
+        </SplitPane>
+    </center>
+
+    <bottom>
+        <HBox styleClass="statusbar">
+            <Label fx:id="statusLabel"/>
+        </HBox>
+    </bottom>
+</BorderPane>
