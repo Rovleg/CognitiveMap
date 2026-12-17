@@ -28,15 +28,19 @@ import javafx.scene.control.TabPane;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.scene.control.TitledPane;
+import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.Window;
 import javafx.util.Duration;
+import java.util.prefs.Preferences;
 
 public final class MainController {
     private static final int MAX_NOTES = 2000;
     private static final double MIN_SIMILARITY_SCORE = 0.20;
+    private static final String PREF_DARK_THEME = "dark_theme";
+    private final Preferences prefs = Preferences.userNodeForPackage(MainController.class);
 
     @FXML
     private TextField searchField;
@@ -74,6 +78,10 @@ public final class MainController {
     private VBox relationsListBox;
     @FXML
     private Label statusLabel;
+    @FXML
+    private BorderPane rootPane;
+    @FXML
+    private Button themeToggleButton;
 
     private final SearchService searchService = new SearchService();
     private final PauseTransition searchDebounce = new PauseTransition(Duration.millis(280));
@@ -88,6 +96,7 @@ public final class MainController {
     private AttachmentsPane attachmentsPane;
     private boolean suppressEvents;
     private boolean dirty;
+    private boolean darkTheme;
 
     @FXML
     private void initialize() {
@@ -105,6 +114,9 @@ public final class MainController {
     }
 
     public void initSession(Window ownerWindow, Path dataFile, NoteStore store, List<Note> initialNotes) {
+        boolean savedDarkTheme = prefs.getBoolean(PREF_DARK_THEME, false);
+        applyTheme(savedDarkTheme);
+
         this.ownerWindow = ownerWindow;
         this.dataFile = dataFile;
         this.store = store;
@@ -295,6 +307,13 @@ public final class MainController {
         if (attachmentsPane != null) {
             attachmentsPane.addLink();
         }
+    }
+
+    @FXML
+    private void onToggleTheme() {
+        boolean nextDark = !darkTheme;
+        prefs.putBoolean(PREF_DARK_THEME, nextDark);
+        applyTheme(nextDark);
     }
 
     private void createNoteOnMap(double worldX, double worldY) {
@@ -669,5 +688,24 @@ public final class MainController {
 
     private static String messageOf(Exception ex) {
         return ex.getMessage() == null ? ex.toString() : ex.getMessage();
+    }
+
+    private void applyTheme(boolean enableDark) {
+        this.darkTheme = enableDark;
+        if (rootPane != null) {
+            if (enableDark) {
+                if (!rootPane.getStyleClass().contains("dark-theme")) {
+                    rootPane.getStyleClass().add("dark-theme");
+                }
+            } else {
+                rootPane.getStyleClass().remove("dark-theme");
+            }
+        }
+        if (themeToggleButton != null) {
+            themeToggleButton.setText(enableDark ? "Светлая тема" : "Тёмная тема");
+        }
+        if (mapTabContentController != null) {
+            mapTabContentController.setDarkTheme(enableDark);
+        }
     }
 }

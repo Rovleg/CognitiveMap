@@ -493,4 +493,9 @@ public final class MapTabController {
         canvas.setGraphData(notes, edges, neighbors, selected);
         canvas.render();
     }
+
+    public void setDarkTheme(boolean darkTheme) {
+        canvas.setDarkTheme(darkTheme);
+        redraw();
+    }
 }

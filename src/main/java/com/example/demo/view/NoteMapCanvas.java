@@ -32,11 +32,16 @@ public final class NoteMapCanvas extends Canvas {
     private double scale = 1.0;
     private double offsetX;
     private double offsetY;
+    private boolean darkTheme;
 
     public NoteMapCanvas() {
         setId("mapCanvas");
         setManaged(false);
         setFocusTraversable(true);
+    }
+
+    public void setDarkTheme(boolean darkTheme) {
+        this.darkTheme = darkTheme;
     }
 
     public void setViewport(double scale, double offsetX, double offsetY) {
@@ -83,12 +88,12 @@ public final class NoteMapCanvas extends Canvas {
         double height = getHeight();
 
         gc.setTransform(1, 0, 0, 1, 0, 0);
-        gc.setFill(Color.web("#f8fafc"));
+        gc.setFill(Color.web(darkTheme ? "#14171d" : "#f8fafc"));
         gc.fillRect(0, 0, width, height);
         gc.setTextAlign(TextAlignment.CENTER);
 
         if (notes.isEmpty()) {
-            gc.setFill(Color.web("#536477"));
+            gc.setFill(Color.web(darkTheme ? "#9aa4b4" : "#536477"));
             gc.setFont(TITLE_FONT);
             gc.fillText("Дважды нажмите на карту, чтобы создать заметку", centerX(), centerY(), Math.max(1, width - 36));
             return;
@@ -115,7 +120,7 @@ public final class NoteMapCanvas extends Canvas {
         while (step < 20.0) {
             step *= 2.0;
         }
-        gc.setFill(Color.web("#dce4ec"));
+        gc.setFill(Color.web(darkTheme ? "#282e3b" : "#dce4ec"));
         for (double x = offsetX % step; x < width; x += step) {
             for (double y = offsetY % step; y < height; y += step) {
                 gc.fillRect(x, y, 1.4, 1.4);
@@ -124,7 +129,9 @@ public final class NoteMapCanvas extends Canvas {
     }
 
     private void drawEdgesPass(GraphicsContext gc, double width, double height, boolean activePass) {
-        gc.setStroke(Color.web(activePass ? "#1677ce" : "#91a6b9"));
+        String activeColor = darkTheme ? "#4da3ff" : "#1677ce";
+        String normalColor = darkTheme ? "#475266" : "#91a6b9";
+        gc.setStroke(Color.web(activePass ? activeColor : normalColor));
         double minWidth = activePass ? 2.0 : 0.8;
         double baseWidth = activePass ? 2.8 : 1.7;
         gc.setLineWidth(Math.max(baseWidth, minWidth / scale));
@@ -176,10 +183,21 @@ public final class NoteMapCanvas extends Canvas {
         boolean isSelected = note == selected;
         boolean isNeighbor = neighbors.contains(note);
 
-        gc.setFill(Color.web(isSelected ? "#dceeff" : "#ffffff"));
+        String fillHex;
+        if (darkTheme) {
+            fillHex = isSelected ? "#1d3557" : "#222731";
+        } else {
+            fillHex = isSelected ? "#dceeff" : "#ffffff";
+        }
+        gc.setFill(Color.web(fillHex));
         gc.fillRoundRect(x - CARD_WIDTH / 2.0, y - CARD_HEIGHT / 2.0, CARD_WIDTH, CARD_HEIGHT, 16, 16);
 
-        String strokeHex = isSelected ? "#116bc0" : (isNeighbor ? "#5b9dd5" : "#a8bac9");
+        String strokeHex;
+        if (darkTheme) {
+            strokeHex = isSelected ? "#58a6ff" : (isNeighbor ? "#3b78b8" : "#3a4252");
+        } else {
+            strokeHex = isSelected ? "#116bc0" : (isNeighbor ? "#5b9dd5" : "#a8bac9");
+        }
         gc.setStroke(Color.web(strokeHex));
         gc.setLineWidth(Math.max(isSelected ? 2.5 : 1.3, 1.0 / scale));
         gc.strokeRoundRect(x - CARD_WIDTH / 2.0, y - CARD_HEIGHT / 2.0, CARD_WIDTH, CARD_HEIGHT, 16, 16);
@@ -191,13 +209,13 @@ public final class NoteMapCanvas extends Canvas {
         String rawTitle = note.title.isBlank() ? "Без названия" : note.title;
         String titleText = labelCache.computeIfAbsent(note.id, key -> shorten(rawTitle, TITLE_FONT));
         gc.setFont(TITLE_FONT);
-        gc.setFill(Color.web("#172d44"));
+        gc.setFill(Color.web(darkTheme ? "#f0f3f8" : "#172d44"));
         gc.fillText(titleText, x, y - 4);
 
         String rawTag = note.tags.isEmpty() ? "Без тегов" : "#" + note.tags.get(0);
         String tagText = labelCache.computeIfAbsent("tag:" + note.id, key -> shorten(rawTag, DETAIL_FONT));
         gc.setFont(DETAIL_FONT);
-        gc.setFill(Color.web("#526a80"));
+        gc.setFill(Color.web(darkTheme ? "#9aa4b4" : "#526a80"));
         gc.fillText(tagText, x, y + 16);
     }
 

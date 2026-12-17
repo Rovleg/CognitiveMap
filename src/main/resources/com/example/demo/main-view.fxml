@@ -17,7 +17,7 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
-<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+<BorderPane fx:id="rootPane" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="com.example.demo.controller.MainController"
             stylesheets="@style.css">
     <top>
@@ -26,6 +26,7 @@
             <Button text="Удалить" styleClass="danger" onAction="#onDeleteNote"/>
             <Button text="Связь заметок" styleClass="map-button" onAction="#onOpenMapTab"/>
             <TextField fx:id="searchField" promptText="Поиск по смыслу в заметках и тегах…" HBox.hgrow="ALWAYS"/>
+            <Button fx:id="themeToggleButton" text="Тёмная тема" styleClass="theme-toggle" onAction="#onToggleTheme"/>
         </HBox>
     </top>
 

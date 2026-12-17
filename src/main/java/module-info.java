@@ -10,6 +10,8 @@ module com.example.demo {
     requires com.microsoft.onnxruntime;
     requires ai.djl.tokenizers;
 
+    requires java.prefs;
+
     uses java.sql.Driver;
 
     opens com.example.demo to javafx.fxml;
