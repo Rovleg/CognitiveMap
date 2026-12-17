@@ -38,3 +38,7 @@ build/
 ### App data & ML model ###
 data/
 models/
+
+# Local model archives and database files
+models.zip
+*.db
