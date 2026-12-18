@@ -39,6 +39,7 @@ import java.util.prefs.Preferences;
 public final class MainController {
     private static final int MAX_NOTES = 2000;
     private static final double MIN_SIMILARITY_SCORE = 0.20;
+    private static final double AUTO_LINK_SCORE = 0.65;
     private static final String PREF_DARK_THEME = "dark_theme";
     private final Preferences prefs = Preferences.userNodeForPackage(MainController.class);
 
@@ -482,6 +483,60 @@ public final class MainController {
         return true;
     }
 
+    private void autoLinkBySimilarity(Note source) {
+        if (source == null || source.text().isBlank() || notes.size() < 2) {
+            return;
+        }
+
+        Map<String, Note> candidates = new HashMap<>();
+        for (Note candidate : notes) {
+            if (candidate != source && !areConnected(source, candidate)) {
+                candidates.put(candidate.id, candidate);
+            }
+        }
+        if (candidates.isEmpty()) {
+            return;
+        }
+
+        searchService.related.run(
+                source.text(),
+                notes,
+                null,
+                hits -> {
+                    List<String> autoLinkedTitles = new ArrayList<>();
+                    boolean changed = false;
+
+                    for (var hit : hits) {
+                        if (hit.score() < AUTO_LINK_SCORE) {
+                            break; // hits обычно отсортированы по убыванию score
+                        }
+                        Note candidate = candidates.get(hit.id());
+                        if (candidate != null && !areConnected(source, candidate)) {
+                            source.links.add(candidate.id);
+                            autoLinkedTitles.add(candidate.title.isBlank() ? "Без названия" : candidate.title);
+                            changed = true;
+                        }
+                    }
+
+                    if (changed) {
+                        if (persistNotes()) {
+                            refreshRelations();
+                            renderMapIfActive();
+                            statusLabel.setText("Автосвязь: " + String.join(", ", autoLinkedTitles));
+                        } else {
+                            // откат, если не удалось записать в файл
+                            for (var hit : hits) {
+                                source.links.remove(hit.id());
+                            }
+                        }
+                    }
+                },
+                err -> {
+                    // при ошибке модели не мешаем пользователю сохранять заметки
+                }
+        );
+    }
+
     private static List<String> parseTags(String rawTags) {
         return new ArrayList<>(Arrays.stream(rawTags.split(","))
                 .map(String::trim)
@@ -619,21 +674,41 @@ public final class MainController {
                 notes,
                 null,
                 hits -> {
+                    List<Note> autoLinked = new ArrayList<>();
                     int shown = 0;
+
                     for (var hit : hits) {
                         Note candidate = candidates.get(hit.id());
                         if (candidate == null || hit.score() < MIN_SIMILARITY_SCORE) {
                             continue;
                         }
-                        Label titleLbl = styledLabel(candidate.title, "field-label");
-                        titleLbl.setWrapText(true);
-                        Button linkBtn = new Button("Связать");
-                        linkBtn.setOnAction(event -> toggleLink(candidate));
-                        relationsListBox.getChildren().add(new HBox(10, linkBtn, titleLbl));
-                        if (++shown == 3) {
-                            break;
+
+                        if (hit.score() >= AUTO_LINK_SCORE) {
+                            selectedNote.links.add(candidate.id);
+                            autoLinked.add(candidate);
+                            continue;
+                        }
+
+                        if (shown < 3) {
+                            Label titleLbl = styledLabel(
+                                    String.format(java.util.Locale.ROOT, "%s (%.2f)", candidate.title, hit.score()),
+                                    "field-label"
+                            );
+                            titleLbl.setWrapText(true);
+                            Button linkBtn = new Button("Связать");
+                            linkBtn.setOnAction(event -> toggleLink(candidate));
+                            relationsListBox.getChildren().add(new HBox(10, linkBtn, titleLbl));
+                            shown++;
                         }
                     }
+
+                    if (!autoLinked.isEmpty() && persistNotes()) {
+                        statusLabel.setText("Автосвязь добавлена: " + autoLinked.size());
+                        renderMapIfActive();
+                        refreshRelations();
+                        return;
+                    }
+
                     if (shown == 0) {
                         statusHint.setText("Новых кандидатов нет");
                     } else {

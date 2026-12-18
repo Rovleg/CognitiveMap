@@ -328,6 +328,13 @@
 .dark-theme .titled-pane > .title {
     -fx-background-color: #222630;
     -fx-border-color: #2f3542;
+    -fx-text-fill: #e6e9ef;
+}
+
+.dark-theme .titled-pane > .title > .text,
+.dark-theme .titled-pane > .title > .label {
+    -fx-fill: #e6e9ef;
+    -fx-text-fill: #e6e9ef;
 }
 
 .dark-theme .titled-pane > .title > .arrow-button .arrow {
