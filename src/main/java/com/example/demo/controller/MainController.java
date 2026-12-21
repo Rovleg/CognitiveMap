@@ -39,7 +39,7 @@ import java.util.prefs.Preferences;
 public final class MainController {
     private static final int MAX_NOTES = 2000;
     private static final double MIN_SIMILARITY_SCORE = 0.20;
-    private static final double AUTO_LINK_SCORE = 0.65;
+    private static final double AUTO_LINK_SCORE = 0.40;
     private static final String PREF_DARK_THEME = "dark_theme";
     private final Preferences prefs = Preferences.userNodeForPackage(MainController.class);
 
@@ -83,6 +83,10 @@ public final class MainController {
     private BorderPane rootPane;
     @FXML
     private Button themeToggleButton;
+    @FXML
+    private Button linkNotesButton;
+
+    private boolean autoLinkingInProgress;
 
     private final SearchService searchService = new SearchService();
     private final PauseTransition searchDebounce = new PauseTransition(Duration.millis(280));
@@ -279,11 +283,75 @@ public final class MainController {
     }
 
     @FXML
-    private void onOpenMapTab() {
+    private void onLinkNotes() {
         if (!saveCurrent()) {
             return;
         }
-        mainTabPane.getSelectionModel().select(1);
+        if (autoLinkingInProgress) {
+            return;
+        }
+        if (notes.size() < 2) {
+            statusLabel.setText("Недостаточно заметок для автосвязывания");
+            openMapTab();
+            return;
+        }
+
+        autoLinkingInProgress = true;
+        setLinkNotesBusy(true);
+        statusLabel.setText("Запускаю автосвязывание…");
+
+        Map<String, Note> byId = new HashMap<>();
+        for (Note note : notes) {
+            byId.put(note.id, note);
+        }
+
+        List<Note> snapshotNotes = new ArrayList<>(notes);
+        Map<String, List<String>> snapshotLinks = new HashMap<>();
+        for (Note note : notes) {
+            snapshotLinks.put(note.id, new ArrayList<>(note.links));
+        }
+
+        searchService.suggestAutoLinks(
+                notes,
+                AUTO_LINK_SCORE,
+                statusLabel::setText,
+                suggestions -> {
+                    int added = 0;
+                    for (var suggestion : suggestions) {
+                        Note source = byId.get(suggestion.sourceId());
+                        Note target = byId.get(suggestion.targetId());
+                        if (source == null || target == null || source == target) {
+                            continue;
+                        }
+                        // Существующие связи (ручные и прошлые автосвязи) не трогаем
+                        if (areConnected(source, target)) {
+                            continue;
+                        }
+                        if (!source.links.contains(target.id)) {
+                            source.links.add(target.id);
+                            added++;
+                        }
+                    }
+
+                    if (added > 0) {
+                        if (!persistNotes()) {
+                            notes = snapshotNotes;
+                            for (Note note : notes) {
+                                List<String> prev = snapshotLinks.get(note.id);
+                                if (prev != null) {
+                                    note.links = prev;
+                                }
+                            }
+                            finishAutoLink("Не удалось сохранить новые связи", false);
+                            return;
+                        }
+                        finishAutoLink("Добавлено новых связей: " + added, true);
+                    } else {
+                        finishAutoLink("Новых сильных связей не найдено", false);
+                    }
+                },
+                errorMessage -> finishAutoLink(errorMessage, false)
+        );
     }
 
     @FXML
@@ -483,59 +551,7 @@ public final class MainController {
         return true;
     }
 
-    private void autoLinkBySimilarity(Note source) {
-        if (source == null || source.text().isBlank() || notes.size() < 2) {
-            return;
-        }
 
-        Map<String, Note> candidates = new HashMap<>();
-        for (Note candidate : notes) {
-            if (candidate != source && !areConnected(source, candidate)) {
-                candidates.put(candidate.id, candidate);
-            }
-        }
-        if (candidates.isEmpty()) {
-            return;
-        }
-
-        searchService.related.run(
-                source.text(),
-                notes,
-                null,
-                hits -> {
-                    List<String> autoLinkedTitles = new ArrayList<>();
-                    boolean changed = false;
-
-                    for (var hit : hits) {
-                        if (hit.score() < AUTO_LINK_SCORE) {
-                            break; // hits обычно отсортированы по убыванию score
-                        }
-                        Note candidate = candidates.get(hit.id());
-                        if (candidate != null && !areConnected(source, candidate)) {
-                            source.links.add(candidate.id);
-                            autoLinkedTitles.add(candidate.title.isBlank() ? "Без названия" : candidate.title);
-                            changed = true;
-                        }
-                    }
-
-                    if (changed) {
-                        if (persistNotes()) {
-                            refreshRelations();
-                            renderMapIfActive();
-                            statusLabel.setText("Автосвязь: " + String.join(", ", autoLinkedTitles));
-                        } else {
-                            // откат, если не удалось записать в файл
-                            for (var hit : hits) {
-                                source.links.remove(hit.id());
-                            }
-                        }
-                    }
-                },
-                err -> {
-                    // при ошибке модели не мешаем пользователю сохранять заметки
-                }
-        );
-    }
 
     private static List<String> parseTags(String rawTags) {
         return new ArrayList<>(Arrays.stream(rawTags.split(","))
@@ -674,18 +690,11 @@ public final class MainController {
                 notes,
                 null,
                 hits -> {
-                    List<Note> autoLinked = new ArrayList<>();
                     int shown = 0;
 
                     for (var hit : hits) {
                         Note candidate = candidates.get(hit.id());
                         if (candidate == null || hit.score() < MIN_SIMILARITY_SCORE) {
-                            continue;
-                        }
-
-                        if (hit.score() >= AUTO_LINK_SCORE) {
-                            selectedNote.links.add(candidate.id);
-                            autoLinked.add(candidate);
                             continue;
                         }
 
@@ -700,13 +709,6 @@ public final class MainController {
                             relationsListBox.getChildren().add(new HBox(10, linkBtn, titleLbl));
                             shown++;
                         }
-                    }
-
-                    if (!autoLinked.isEmpty() && persistNotes()) {
-                        statusLabel.setText("Автосвязь добавлена: " + autoLinked.size());
-                        renderMapIfActive();
-                        refreshRelations();
-                        return;
                     }
 
                     if (shown == 0) {
@@ -782,5 +784,26 @@ public final class MainController {
         if (mapTabContentController != null) {
             mapTabContentController.setDarkTheme(enableDark);
         }
+    }
+
+    private void finishAutoLink(String message, boolean changed) {
+        autoLinkingInProgress = false;
+        setLinkNotesBusy(false);
+        statusLabel.setText(message);
+        openMapTab();
+        renderMapIfActive();
+        if (changed) {
+            refreshRelations();
+        }
+    }
+
+    private void setLinkNotesBusy(boolean busy) {
+        if (linkNotesButton != null) {
+            linkNotesButton.setDisable(busy);
+        }
+    }
+
+    private void openMapTab() {
+        mainTabPane.getSelectionModel().select(1);
     }
 }

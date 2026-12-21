@@ -91,7 +91,7 @@ models/
 Через Maven:
 
 ```bash
-mvn clean javafx:run
+mvnw clean javafx:run
 ```
 
 Или через IDE (IntelliJ IDEA):

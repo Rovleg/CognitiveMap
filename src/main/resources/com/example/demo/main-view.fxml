@@ -24,7 +24,7 @@
         <HBox spacing="10" alignment="CENTER_LEFT" styleClass="header">
             <Button text="+ Новая заметка" styleClass="primary" onAction="#onNewNote"/>
             <Button text="Удалить" styleClass="danger" onAction="#onDeleteNote"/>
-            <Button text="Связь заметок" styleClass="map-button" onAction="#onOpenMapTab"/>
+            <Button fx:id="linkNotesButton" text="Связь заметок" styleClass="map-button" onAction="#onLinkNotes"/>
             <TextField fx:id="searchField" promptText="Поиск по смыслу в заметках и тегах…" HBox.hgrow="ALWAYS"/>
             <Button fx:id="themeToggleButton" text="Тёмная тема" styleClass="theme-toggle" onAction="#onToggleTheme"/>
         </HBox>
