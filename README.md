@@ -68,8 +68,8 @@ src/main/
 ### 1. Клонирование репозитория
 
 ```bash
-git clone https://github.com/<ваш-профиль>/<имя-репозитория>.git
-cd <имя-репозитория>
+git clone https://github.com/Rovleg/CognitiveMap.git
+cd CognitiveMap
 ```
 
 ### 2. Добавление файлов нейросети (для семантического поиска)
