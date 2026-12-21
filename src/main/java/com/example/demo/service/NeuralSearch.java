@@ -170,7 +170,9 @@ public class NeuralSearch implements AutoCloseable {
     private Cached getOrComputeCached(Document doc, int index, int total, Consumer<String> progress) throws Exception {
         Cached existing = cache.get(doc.id());
         if (existing == null || !existing.text().equals(doc.text())) {
-            progress.accept("Индексирование заметок: " + index + " / " + total);
+            if (progress != null) {
+                progress.accept("Индексирование заметок: " + index + " / " + total);
+            }
             Cached computed = new Cached(doc.text(), embed(doc.text()));
             cache.put(doc.id(), computed);
             return computed;
