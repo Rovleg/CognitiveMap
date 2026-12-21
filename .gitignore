@@ -42,3 +42,4 @@ models/
 # Local model archives and database files
 models.zip
 *.db
+*.bak
