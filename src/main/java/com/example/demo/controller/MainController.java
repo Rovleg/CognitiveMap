@@ -23,7 +23,6 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
-import javafx.scene.control.Tab;
 import javafx.scene.control.TabPane;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
@@ -51,8 +50,6 @@ public final class MainController {
     private ListView<Note> notesListView;
     @FXML
     private TabPane mainTabPane;
-    @FXML
-    private Tab mapTab;
     @FXML
     private MapTabController mapTabContentController;
     @FXML
@@ -94,7 +91,6 @@ public final class MainController {
     private final Map<String, Double> matchScores = new HashMap<>();
 
     private Window ownerWindow;
-    private Path dataFile;
     private NoteStore store;
     private List<Note> notes = new ArrayList<>();
     private Note selectedNote;
@@ -123,7 +119,6 @@ public final class MainController {
         applyTheme(savedDarkTheme);
 
         this.ownerWindow = ownerWindow;
-        this.dataFile = dataFile;
         this.store = store;
         this.notes = new ArrayList<>(initialNotes);
 

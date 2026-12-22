@@ -5,7 +5,6 @@ import com.example.demo.model.MapLayout.Edge;
 import com.example.demo.model.Note;
 import com.example.demo.util.UiDialogs;
 import com.example.demo.view.NoteMapCanvas;
-import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;

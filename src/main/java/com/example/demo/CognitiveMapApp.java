@@ -50,7 +50,7 @@ public class CognitiveMapApp extends Application {
                 scene.getStylesheets().add(cssUrl.toExternalForm());
             }
 
-            stage.setTitle("Когнитивная карта заметок · 0.4");
+            stage.setTitle("Когнитивная карта заметок");
             stage.setScene(scene);
             stage.setMinWidth(900);
             stage.setMinHeight(600);
